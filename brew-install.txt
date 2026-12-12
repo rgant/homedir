@@ -25,7 +25,6 @@ brew install actionlint \
   hadolint \
   hashicorp/tap/terraform \
   imagemagick \
-  innoextract \
   just \
   mariadb \
   markdownlint-cli \
@@ -33,12 +32,10 @@ brew install actionlint \
   nano \
   nvm \
   opentofu \
-  pango \
   pixi \
   pnpm \
   postgresql@14 \
   pyenv \
-  python@3.13 \
   s3cmd \
   sevenzip \
   shfmt \
@@ -53,6 +50,7 @@ brew install actionlint \
 brew install --cask antigravity-cli \
   azure-cli \
   box-drive \
+  codex \
   docker-desktop \
   gcloud-cli \
   google-cloud-sdk \
