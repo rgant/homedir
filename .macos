@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Why: The steps below copy files from this repo, wherever the clone is.
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # --- UI & Interaction ---
 
 # Use 24-hour time
@@ -46,7 +49,7 @@ defaults write com.apple.WindowManager AppWindowGroupingBehavior -int 1
 
 # Import all profiles from the repository
 # Why: Automate the installation of visual themes (fonts, colors, cursor) stored in the repo.
-for profile in "$HOME/homedir/terminal/"*.terminal; do
+for profile in "$repo/terminal/"*.terminal; do
     if [ -f "$profile" ]; then
         open "$profile"
     fi
@@ -114,6 +117,32 @@ defaults write com.apple.Safari ShowFullURLInSmartSearchField -bool true
 # Why: Balance immediate accessibility with local station security.
 defaults write com.apple.screensaver askForPassword -int 1
 defaults write com.apple.screensaver askForPasswordDelay -int 5
+
+# --- Time Machine ---
+
+# Exclude files that Time Machine cannot read while the Mac is locked
+# Why: A backup that runs while the Mac is locked fails with BACKUP_FAILED_DEVICE_LOCKED
+# when it cannot read files in these folders. Calendar attachments that exist only
+# on this Mac are no longer backed up.
+tmutil addexclusion "$HOME/Library/Group Containers/group.com.apple.calendar"
+tmutil addexclusion "$HOME/Library/Weather/com.apple.weather"
+# Why -p: macOS refuses a normal exclusion on this folder, even with sudo.
+sudo tmutil addexclusion -p "/private$(getconf DARWIN_USER_DIR)com.apple.routined/dv/Cache"
+
+# --- Asimov ---
+
+# Install the Asimov config and launch agent
+# Why: Asimov keeps dependency folders such as node_modules and .venv out of backups.
+# The plist comments say why the agent replaces the Homebrew service.
+# Do not add ~/Programming to Spotlight Search Privacy. Asimov reads the list of
+# excluded folders from Spotlight, so without the index each run checks every folder
+# with tmutil.
+mkdir -p "$HOME/.config/asimov"
+cp "$repo/.config/asimov/config" "$HOME/.config/asimov/config"
+brew services stop asimov &> /dev/null
+cp "$repo/Library/LaunchAgents/com.stevegrunwell.asimov.plist" "$HOME/Library/LaunchAgents/"
+launchctl bootout "gui/$(id -u)/com.stevegrunwell.asimov" &> /dev/null
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.stevegrunwell.asimov.plist"
 
 # --- Sublime Text CLI ---
 

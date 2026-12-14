@@ -1,0 +1,8 @@
+# Tool caches that the built-in sentinels do not cover.
+[sentinels]
+extra = .mypy_cache pyproject.toml
+extra = .mypy_cache mypy.ini
+extra = .ruff_cache pyproject.toml
+extra = .pytest_cache pyproject.toml
+extra = .pixi pixi.lock
+extra = .nx nx.json

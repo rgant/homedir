@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	This agent replaces the Homebrew service for Asimov. The Homebrew service runs
+	a cached scan once a day. A cached scan finds new folders only through Spotlight,
+	and Spotlight does not return dot-named folders such as .venv and .terraform.
+	https://github.com/AsimovMac/asimov/issues/147 reports this bug.
+
+	After a Homebrew upgrade, do not run `brew services restart asimov`. That command
+	starts the cached daily service next to this agent. This agent calls
+	/opt/homebrew/bin/asimov, so it uses the new version with no change.
+-->
+<plist version="1.0">
+<dict>
+	<!--
+		asimov doctor recognizes this label as a schedule. It reports "runs daily",
+		but StartInterval sets the real interval.
+	-->
+	<key>Label</key>
+	<string>com.stevegrunwell.asimov</string>
+	<!--
+		A full scan takes a few minutes, so the agent runs every 4 hours, not every hour.
+		When issue 147 is fixed, remove no-read-cache.
+	-->
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/asimov</string>
+		<string>--quiet</string>
+		<string>--no-read-cache</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StartInterval</key>
+	<integer>14400</integer>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>10</integer>
+	<!--
+		Asimov does not have Full Disk Access, so the log holds
+		"find: ... Operation not permitted" lines for folders such as ~/Documents.
+		These lines are expected.
+	-->
+	<key>StandardErrorPath</key>
+	<string>/Users/rgant/Library/Logs/asimov.log</string>
+</dict>
+</plist>
